@@ -25,13 +25,18 @@ $ zypper-upgraderepo --check-next
 ```
 The table's result will have the same columns seen before.
 
-Finally one of the existing available version of openSUSE can be checked:
+Last but not least also a custom version of openSUSE's repository can be checked:
 ```
 $ zypper-upgraderepo --check-to 15.0
 ```
+### Override a repo's URL while checking
+When an error occurred is possible to test a suggested URL without leaving the console simply overriding the Nth repository with the `--override-url` option and re-run the test again:
+```
+$ zypper-upgraderepo --check-next --override-url 4,http://domain.org/new-path/15.0/
+```
 
 ## Backup
-Before to make any change to the repository's lista a backup of them is highly recommended.
+Before to make any change to the repository's list a backup of them is highly recommended.
 
 ### The single file backup
 Zypper itself allows to backup the list of repositories creating a single file:
@@ -56,4 +61,18 @@ $ sudo tar -xvf ~/repos-backup...tgz -C /
 ```
 
 ## Upgrade
+Once the repo's check for the next version gives good results it's possible to upgrade the repositories and finally the distro.
+
+### Upgrade to the next version
+Upgrade the repositories to the next versions is easy with this command:
+```
+$ sudo zypper-upgraderepo --upgrade
+```
+It will replace the old repositories with the new ones all at once instead to change them one by one with the command `zypper mr ...`.
+
+When a bad url is detected you can replace it automatically appending one or more `--override-url` option:
+```
+$ sudo zypper-upgraderepo --upgrade --override-url 2,http://domain.org/correct/path/15.0/ --override-url 3,http://anotherdomain.org/another-path/15.0
+```
+
 
