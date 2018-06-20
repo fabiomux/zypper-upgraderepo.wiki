@@ -7,20 +7,20 @@ Beside this main function, it also backup the whole list of repositories and upg
 The main utility is the repo's availability check, automatize this operation can save some minute later.
 
 ### Check the current repositories
-Checking current repositories can be useful also to detect failures during normal updating procedures:
-```bash
+Checking the current repositories can be useful also to detect failures during normal updating procedures:
+```
 $ zypper-upgraderepo --check-current
 ```
 A table with three columns will show the _status_, the _reference number_ and the _name_ for each repository and in addition, for problematic repositories, also a _hint_ about suggested changes to make to the _URL_.
 
-The status can be one of these symbols:
+The status can be represented by one of these symbols:
 - *[V]*: Everything works as expected;
 - *[W]*: The URL has been redirected, the printed URL should be replaced with the printed one;
-- *[E]*: The URL is invalid, a suggestion will be printed if possible, otherwise is better to find an alternative manually or remove the repository.
+- *[E]*: The URL is invalid, a hint will be printed where possible giving an alternative URL, otherwise is better to find it manually or remove the repository completely if not needed anymore.
 
 ### Check next repositories
 Before to upgrade the current system we can check the status of the repository's URLs for the next version, which are interpolated simply replacing the current version of openSUSE with the newer.
-```bash
+```
 $ zypper-upgraderepo --check-next
 ```
 The table's result will have the same columns seen before.
@@ -29,14 +29,17 @@ Last but not least also a custom version of openSUSE's repository can be checked
 ```
 $ zypper-upgraderepo --check-to 15.0
 ```
+
 ### Override a repo's URL while checking
-When an error occurred is possible to test a suggested URL without leaving the console simply overriding the Nth repository with the `--override-url` option and re-run the test again:
+As seen before when a repository is not reachable an error status will be print beside the repository itself and where possible a hint will suggest also an alternative.
+
+For testing purpose, it's possible to replace these invalid URLs in the checking chain without overwriting physically the repository's file:
 ```
 $ zypper-upgraderepo --check-next --override-url 4,http://domain.org/new-path/15.0/
 ```
 
 ## Backup
-Before to make any change to the repository's list a backup of them is highly recommended.
+Before to make any permanent change to the repository's list a backup of them is highly recommended.
 
 ### The single file backup
 Zypper itself allows to backup the list of repositories creating a single file:
@@ -61,18 +64,57 @@ $ sudo tar -xvf ~/repos-backup...tgz -C /
 ```
 
 ## Upgrade
-Once the repo's check for the next version gives good results it's possible to upgrade the repositories and finally the distro.
+The last step before to launch `zypper dup` is to overwrite all the repositories with the new address.
 
 ### Upgrade to the next version
-Upgrade the repositories to the next versions is easy with this command:
+Upgrade the repositories to the next versions is as easy as typing:
 ```
 $ sudo zypper-upgraderepo --upgrade
 ```
-It will replace the old repositories with the new ones all at once instead to change them one by one with the command `zypper mr ...`.
+That helps to save some time instead of changing them one by one with the command `zypper mr ...`.
 
-When a bad url is detected you can replace it automatically appending one or more `--override-url` option:
+When a bad URL is detected you can replace it automatically appending one or more `--override-url`:
 ```
-$ sudo zypper-upgraderepo --upgrade --override-url 2,http://domain.org/correct/path/15.0/ --override-url 3,http://anotherdomain.org/another-path/15.0
+$ sudo zypper-upgraderepo --upgrade \
+    --override-url 2,http://domain.org/correct/path/15.0/ \
+    --override-url 3,http://anotherdomain.org/another-path/15.0
 ```
 
+### Upgrade to a custom version
+Sometimes we need to step up a custom version instead of the next, this is allowed by:
+```
+$ sudo zypper-upgraderepo --upgrade-to 15.0
+```
+Of course only existing or existed openSUSE versions will be allowed, don't forget to check the availability of the relative repositories before upgrade!
 
+## Wrap up
+To summarize this is the list of operations I execute to upgrade my system:
+1. First of all be sure to _update_ the current version
+    ```
+    $ sudo zypper up
+    ```
+2. Check for the next repositories
+    ```
+    $ zypper-upgraderepo --check-next
+    ```
+3. If no error occurred make a backup and upgrade them, otherwise try to fix with the techniques discussed above:
+    ```
+    $ zypper-upgraderepo --backup ~ 
+    $ sudo zypper-upgraderepo --upgrade
+    ```
+4. I prefer to download all the packages first:
+   ```
+   $ sudo zypper dup --download-only
+   ```
+5. Once all packages are downloaded logout and login to one of the textual sessions availables (i.e. CTRL+ALT+F1), then start the third init level:
+   ```
+   # init 3
+   ```
+6. Finish the upgrade process:
+   ```
+   # zypper --no-refresh dup
+   ```
+7. Reboot and you are done!
+   ```
+   # reboot now
+   ```
