@@ -11,9 +11,13 @@ Checking the current repositories can be useful also to detect failures during n
 ```
 $ zypper-upgraderepo --check-current
 ```
-A table with three columns will show the _status_, the _reference number_ and the _name_ for each repository and in addition, for problematic repositories, also a _hint_ about suggested changes to make to the _URL_.
+A table with four columns will show:
+* The _status_ for each URL;
+* The _number_, useful to reference it for further operations;
+* The repository's _name_ as general inf;
+* A _hint_ explaining, when possible, how to fix the failing URL.
 
-The status can be represented by one of these symbols:
+The status can be one of these:
 - *[V]*: Everything works as expected;
 - *[W]*: The URL has been redirected, the printed URL should be replaced with the printed one;
 - *[E]*: The URL is invalid, a hint will be printed where possible giving an alternative URL, otherwise is better to find it manually or remove the repository completely if not needed anymore.
