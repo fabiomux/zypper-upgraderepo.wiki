@@ -93,32 +93,38 @@ Of course only existing or existed openSUSE versions will be allowed, don't forg
 
 ## Wrap up
 To summarize this is the list of operations I execute to upgrade my system:
-1. First of all be sure to _update_ the current version
+1. First of all if you have unneeded repositories remove or disable them, remove or fix also the wrong repository's URLs using the --check-current operation
+    ```
+    $ zypper-upgraderepo --check-current
+    ```
+2. Be sure to _update_ the system to the latest packages
     ```
     $ sudo zypper up
     ```
-2. Check for the next repositories
+3. If you have a `brtfs` filesystem check this section: [Move /var/cache to a separate subvolume](https://en.opensuse.org/SDB:System_upgrade#3._Move_.2Fvar.2Fcache_to_a_separate_subvolume), otherwise go to the next step
+
+4. Check for the next version repositories
     ```
     $ zypper-upgraderepo --check-next
     ```
-3. If no error occurred make a backup and upgrade them, otherwise try to fix with the techniques discussed above:
+5. If no error occurred make a backup and upgrade them, otherwise try to fix with the techniques discussed above:
     ```
     $ zypper-upgraderepo --backup ~ 
     $ sudo zypper-upgraderepo --upgrade
     ```
-4. I prefer to download all the packages first:
+6. I prefer to download all the packages first:
    ```
    $ sudo zypper dup --download-only
    ```
-5. Once all packages are downloaded logout and login to one of the textual sessions availables (i.e. CTRL+ALT+F1), then start the third init level:
+7. Once all packages are downloaded logout and login to one of the textual sessions availables (i.e. CTRL+ALT+F1), then start the third init level:
    ```
    # init 3
    ```
-6. Finish the upgrade process:
+8. Finish the upgrade process:
    ```
    # zypper --no-refresh dup
    ```
-7. Reboot and you are done!
+9. Reboot and you are done!
    ```
    # reboot now
    ```
