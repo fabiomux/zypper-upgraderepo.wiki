@@ -6,7 +6,7 @@ Beside this main function, it also backup the whole list of repositories and upg
 ## Check repositories
 The main utility is the repo's availability check, automatize this operation can save some minute later.
 
-### Check the current repositories
+### Check the current version repositories
 Checking the current repositories can be useful also to detect failures during normal updating procedures:
 ```
 $ zypper-upgraderepo --check-current
@@ -22,14 +22,14 @@ The status can be one of these:
 - *[W]*: The URL has been redirected, the printed URL should be replaced with the printed one;
 - *[E]*: The URL is invalid, a hint will be printed where possible giving an alternative URL, otherwise is better to find it manually or remove the repository completely if not needed anymore.
 
-### Check next repositories
+### Check the next version repositories
 Before to upgrade the current system we can check the status of the repository's URLs for the next version, which are interpolated simply replacing the current version of openSUSE with the newer.
 ```
 $ zypper-upgraderepo --check-next
 ```
 The table's result will have the same columns seen before.
 
-Last but not least also a custom version of openSUSE's repository can be checked:
+Last but not least also a custom (valid) version of openSUSE's repository can be checked to jump from a version to another:
 ```
 $ zypper-upgraderepo --check-to 15.0
 ```
@@ -89,11 +89,18 @@ Sometimes we need to step up a custom version instead of the next, this is allow
 ```
 $ sudo zypper-upgraderepo --upgrade-to 15.0
 ```
-Of course only existing or existed openSUSE versions will be allowed, don't forget to check the availability of the relative repositories before upgrade!
+Of course, only existing or existed openSUSE versions will be allowed, don't forget to check the availability of the relative repositories before upgrade!
+
+## Other options
+
+- _--only-enabled_ / _--no-only-enabled_
+  To show or upgrade only enabled repositories, since v1.1 this option default to false
+- _--report-view_
+  Show the results as a report instead of a table.
 
 ## Wrap up
 To summarize this is the list of operations I execute to upgrade my system:
-1. First of all if you have unneeded repositories remove or disable them, remove or fix also the wrong repository's URLs using the --check-current operation
+1. First of all, if you have unneeded repositories remove or disable them, remove or fix also the wrong repository's URLs using the --check-current operation
     ```
     $ zypper-upgraderepo --check-current
     ```
@@ -107,7 +114,7 @@ To summarize this is the list of operations I execute to upgrade my system:
     ```
     $ zypper-upgraderepo --check-next
     ```
-5. If no error occurred make a backup and upgrade them, otherwise try to fix with the techniques discussed above:
+5. If no error occurred then make a backup and upgrade them, otherwise try to fix with the techniques discussed above:
     ```
     $ zypper-upgraderepo --backup ~ 
     $ sudo zypper-upgraderepo --upgrade
@@ -116,7 +123,7 @@ To summarize this is the list of operations I execute to upgrade my system:
    ```
    $ sudo zypper dup --download-only
    ```
-7. Once all packages are downloaded logout and login to one of the textual sessions availables (i.e. CTRL+ALT+F1), then start the third init level:
+7. Once all packages are downloaded logout and login to one of the textual sessions available (i.e. CTRL+ALT+F1), then start the third init level:
    ```
    # init 3
    ```
@@ -128,3 +135,6 @@ To summarize this is the list of operations I execute to upgrade my system:
    ```
    # reboot now
    ```
+## Resources
+- [zypper-repoupgrade-plugin](https://github.com/fabiomux/zypper-upgraderepo-plugin) use this gem as zypper subcommand
+- Small tutorial on [openSUSE Lizards](https://lizards.opensuse.org/2018/08/07/zypper-upgraderepo-plugin-is-here/)
