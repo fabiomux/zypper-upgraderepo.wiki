@@ -94,10 +94,16 @@ Of course, only existing or existed openSUSE versions will be allowed, don't for
 ## Other options
 
 - _--only-enabled_ / _--no-only-enabled_
-  To show or upgrade only enabled repositories, since v1.1 this option default to false
+  To show or upgrade only enabled repositories, since v1.1 this option default to false;
 - _--report-view_
-  Show the results as a report instead of a table.
-
+  Show the results as a report adding other details;
+- _--only-repo <NUMBER>[,NUMBER2,...]_
+  Check only the repositories specified by their comma-separated number;
+- _--sort-by-alias_ / _--sort-by-name_ / _--sort-by-priority_
+  Change the sorting parameter as the `zypper repos` command does;
+- _--timeout <SECONDS>_
+ Change the waiting time for an answer from the repository server before to raise a timeout error.
+  
 ## Wrap up
 To summarize this is the list of operations I execute to upgrade my system:
 1. First of all, if you have unneeded repositories remove or disable them, remove or fix also the wrong repository's URLs using the --check-current operation
@@ -116,7 +122,7 @@ To summarize this is the list of operations I execute to upgrade my system:
     ```
 5. If no error occurred then make a backup and upgrade them, otherwise try to fix with the techniques discussed above:
     ```
-    $ zypper-upgraderepo --backup ~ 
+    $ zypper-upgraderepo --backup ~
     $ sudo zypper-upgraderepo --upgrade
     ```
 6. I prefer to download all the packages first:
