@@ -129,7 +129,7 @@ To summarize this is the list of operations I execute to upgrade my system:
    ```
    $ sudo zypper dup --download-only
    ```
-7. Once all packages are downloaded logout and login to one of the textual sessions available (i.e. CTRL+ALT+F1), then start the third init level:
+7. Once all packages are downloaded logout from the graphical session and login to one of the textual sessions available (i.e. CTRL+ALT+F1), then start the third init level:
    ```
    # init 3
    ```
