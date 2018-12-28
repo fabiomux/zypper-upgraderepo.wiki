@@ -93,9 +93,9 @@ Of course, only existing or existed openSUSE versions will be allowed, don't for
 
 ## Other options
 
-- _--only-enabled_ / _--no-only-enabled_
-  Show or upgrade only enabled repositories, since v1.1 all repositories are evaluated by default;
-- _--report-view_
+- _--only-enabled_
+  Check or upgrade only enabled repositories;
+- _--report_
   Show the results as a report adding other details;
 - _--only-repo <NUMBER>[,NUMBER2,...]_
   Check only the repositories specified by their comma-separated number;
