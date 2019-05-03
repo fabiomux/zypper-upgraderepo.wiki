@@ -1,7 +1,7 @@
 # Welcome to the Zypper-Upgraderepo wiki!
 Zypper-Upgraderepo checks the current and the next version repositories in the order to provide a smoother upgrade procedure using the `zypper dup` command.
 
-Beside this main function, it also backup the whole list of repositories and upgrade themselves all at once.
+Besides this main function, it also backup the whole list of repositories and upgrade themselves all at once.
 
 ## Check repositories
 The main utility is the repo's availability check, automatize this operation can save some minute later.
@@ -14,8 +14,8 @@ $ zypper-upgraderepo --check-current
 A table with four columns will show:
 * The _status_ for each URL;
 * The _number_, useful to reference it for further operations;
-* The repository's _name_ as general inf;
-* A _hint_ explaining, when possible, how to fix the failing URL.
+* The repository's _name_;
+* A _hint_ explaining, when possible, how to replace the invalid URL.
 
 The status can be one of these:
 - *[V]*: Everything works as expected;
@@ -129,7 +129,7 @@ To summarize this is the list of operations I execute to upgrade my system:
    ```
    $ sudo zypper dup --download-only
    ```
-7. Once all packages are downloaded logout from the graphical session and login to one of the textual sessions available (i.e. CTRL+ALT+F1), then start the third init level:
+7. Once all packages are downloaded, logout from the graphical session and login to one of the textual sessions available (i.e. CTRL+ALT+F1), then start the third init level:
    ```
    # init 3
    ```
