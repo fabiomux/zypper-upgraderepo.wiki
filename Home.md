@@ -142,7 +142,8 @@ To summarize this is the list of operations I execute to upgrade my system:
    # reboot now
    ```
 ## Resources
-- [zypper-repoupgrade-plugin](https://github.com/fabiomux/zypper-upgraderepo-plugin) use this gem as zypper subcommand
+- [zypper-upgraderepo-plugin](https://github.com/fabiomux/zypper-upgraderepo-plugin) use this gem as zypper subcommand
 - Small tutorial on [openSUSE Lizards](https://lizards.opensuse.org/2018/08/07/zypper-upgraderepo-plugin-is-here/)
 - My tutorial translated in [spanish by openSUSE Mexico team](http://www.opensusemexico.com/2018/08/zypper-upgraderepo-plugin-esta-aqui.html)
 - My tutorial translated in [greek by Efstathios Iosifidis](https://eiosifidis.blogspot.com/2018/08/zypper-upgraderepo-plugin.html)
+- News on [zypper-upgraderepo 1.2](https://lizards.opensuse.org/2019/02/23/zypper-upgraderepo-1-2-is-out/)
