@@ -147,3 +147,4 @@ To summarize this is the list of operations I execute to upgrade my system:
 - My tutorial translated in [spanish by openSUSE Mexico team](http://www.opensusemexico.com/2018/08/zypper-upgraderepo-plugin-esta-aqui.html)
 - My tutorial translated in [greek by Efstathios Iosifidis](https://eiosifidis.blogspot.com/2018/08/zypper-upgraderepo-plugin.html)
 - News on [zypper-upgraderepo 1.2](https://lizards.opensuse.org/2019/02/23/zypper-upgraderepo-1-2-is-out/)
+- [Upgrading openSUSE with zypper](https://freeaptitude.altervista.org/articles/upgrading-opensuse-with-zypper.html)
