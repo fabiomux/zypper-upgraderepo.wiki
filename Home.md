@@ -84,17 +84,65 @@ $ sudo zypper-upgraderepo --upgrade \
     --override-url 3,http://anotherdomain.org/another-path/15.0
 ```
 
+#### Overriding through an output file
+From the _1.3.0_ version, there is a new _ini_ view which can be used to export the actual situation,
+fix the list of URLs where needed through our comfortable text editor, and finally upgrade the system using
+the elaborated file.
+```
+$ zypper --check-next --ini > ~/output-check.ini
+$ kwrite ~/output-check.ini
+$ zypper --upgrade-from-file ~/output-check.ini
+```
+
+While using the _ini_ file we will get a list of repositories where, among all the other informations,
+the _OldURL_ key keeps the original URL, and the _URL_ key the newer that will perform the upgrade. 
+
+
+
+Below an example about a valid upgrade:
+```ini
+[Repository_1]
+Name=Packman_Leap_15.2
+Alias=Packman_Leap_15.2
+URL=http://ftp.gwdg.de/pub/linux/misc/packman/suse/openSUSE_Leap_15.2/
+OldURL=http://ftp.gwdg.de/pub/linux/misc/packman/suse/openSUSE_Leap_15.1/
+Priority=99
+Enabled=Yes
+Status=Ok
+```
+
+When the URL can't be interpolate or just needs a confirmation, that key won't be added automatically,
+but requires a manual intervention:
+```ini
+[Repository_5]
+Name=Hardware tools (openSUSE_Leap_15.2)
+Alias=hardware
+OldURL=http://download.opensuse.org/repositories/hardware/openSUSE_Leap_15.1/
+Priority=99
+Enabled=Yes
+Status=Not Found
+Hint=Can't find a valid alternative, try manually!
+```
+
+Overriding an URL will discard any validity check against the version we want to obtain, so be careful
+while using this feature.
+
 ### Upgrade to a custom version
 Sometimes we need to step up a custom version instead of the next, this is allowed by:
 ```
 $ sudo zypper-upgraderepo --upgrade-to 15.0
 ```
-Of course, only existing or existed openSUSE versions will be allowed, don't forget to check the availability of the relative repositories before upgrade!
+Of course, only existing or existed openSUSE versions will be allowed, don't forget to check the availability
+of the relative repositories before upgrade!
 
 ## Other options
 
 - _--only-enabled_
   Check or upgrade only enabled repositories;
+- _--ini_
+  Export the checking result as ini file which can be used later;
+- _--quiet_
+  Show only an error message when something wrong happen;
 - _--report_
   Show the results as a report adding other details;
 - _--only-repo <NUMBER>[,NUMBER2,...]_
@@ -103,7 +151,7 @@ Of course, only existing or existed openSUSE versions will be allowed, don't for
   Sort the repositories by either alias (default) or name or priority;
 - _--timeout <SECONDS>_
   Change the waiting time for the answer from the repository server before to raise a timeout error.
-  
+
 ## Wrap up
 To summarize this is the list of operations I execute to upgrade my system:
 1. First of all, if you have unneeded repositories remove or disable them, remove or fix also the wrong repository's URLs using the --check-current operation
