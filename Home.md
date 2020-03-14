@@ -3,10 +3,10 @@ Zypper-Upgraderepo checks the current and the next version repositories in the o
 
 Besides this main function, it also backup the whole list of repositories and upgrade themselves all at once.
 
-## Check repositories
+## Checking repositories
 The main utility is the repo's availability check, automatize this operation can save some minute later.
 
-### Check the current version repositories
+### Check the current version
 Checking the current repositories can be useful also to detect failures during normal updating procedures:
 ```
 $ zypper-upgraderepo --check-current
@@ -22,7 +22,7 @@ The status can be one of these:
 - *[W]*: The URL has been redirected, the printed URL should be replaced with the printed one;
 - *[E]*: The URL is invalid, a hint will be printed where possible giving an alternative URL, otherwise is better to find it manually or remove the repository completely if not needed anymore.
 
-### Check the next version repositories
+### Check the next version
 Before to upgrade the current system we can check the status of the repository's URLs for the next version, which are interpolated simply replacing the current version of openSUSE with the newer.
 ```
 $ zypper-upgraderepo --check-next
@@ -96,8 +96,6 @@ $ zypper --upgrade-from-file ~/output-check.ini
 
 While using the _ini_ file we will get a list of repositories where, among all the other informations,
 the _OldURL_ key keeps the original URL, and the _URL_ key the newer that will perform the upgrade. 
-
-
 
 Below an example about a valid upgrade:
 ```ini
