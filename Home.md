@@ -1,10 +1,12 @@
-# Welcome to the Zypper-Upgraderepo wiki!
-Zypper-Upgraderepo checks the current and the next version repositories in the order to provide a smoother upgrade procedure using the `zypper dup` command.
+# Welcome to the ZypperUpgraderepo wiki!
+ZypperUpgraderepo checks the current and the next version repositories in order to provide a smoother
+and a safer upgrade process using the `zypper dup` command.
 
-Besides this main function, it also backup the whole list of repositories and upgrade themselves all at once.
+Besides this main function, it also backups the whole list of repositories and upgrades them all at once.
 
 ## Checking repositories
-The main utility is the repo's availability check, automatize this operation can save some minute later.
+The main utility is the repository check, which helps in getting aware that the upgraded repository is
+available and the new URL is working as expected, reporting *Not Found* errors or even redirects.
 
 ### Check the current version
 Checking the current repositories can be useful also to detect failures during normal updating procedures:
@@ -15,15 +17,16 @@ A table with four columns will show:
 * The _status_ for each URL;
 * The _number_, useful to reference it for further operations;
 * The repository's _name_;
+* Whether enabled or not;
 * A _hint_ explaining, when possible, how to replace the invalid URL.
 
-The status can be one of these:
+The status can be reported by one of these symbols:
 - *[V]*: Everything works as expected;
 - *[W]*: The URL has been redirected, the printed URL should be replaced with the printed one;
-- *[E]*: The URL is invalid, a hint will be printed where possible giving an alternative URL, otherwise is better to find it manually or remove the repository completely if not needed anymore.
+- *[E]*: The URL is invalid, a hint will be printed where possible giving an alternative URL, otherwise it is better to find it manually or remove the repository completely if not needed anymore.
 
 ### Check the next version
-Before to upgrade the current system we can check the status of the repository's URLs for the next version, which are interpolated simply replacing the current version of openSUSE with the newer.
+Before upgrading the current system we can check the status of the repository's URLs for the next version, which are interpolated simply replacing the current version of openSUSE with the newer.
 ```
 $ zypper-upgraderepo --check-next
 ```
@@ -35,9 +38,9 @@ $ zypper-upgraderepo --check-to 15.0
 ```
 
 ### Override a repo's URL while checking
-As seen before when a repository is not reachable an error status will be print beside the repository itself and where possible a hint will suggest also an alternative.
+When a repository is not reachable an error status will be print beside the repository itself and where possible a hint will suggest also an alternative.
 
-For testing purpose, it's possible to replace these invalid URLs in the checking chain without overwriting physically the repository's file:
+For the testing purpose it's possible to replace these invalid URLs in the checking chain without overwriting physically the repository's file:
 ```
 $ zypper-upgraderepo --check-next --override-url 4,http://domain.org/new-path/15.0/
 ```
@@ -71,13 +74,14 @@ $ sudo tar -xvf ~/repos-backup...tgz -C /
 The last step before to launch `zypper dup` is to overwrite all the repositories with the new address.
 
 ### Upgrade to the next version
-Upgrade the repositories to the next versions is as easy as typing:
+Upgrading the repositories to the next versions is as easy as typing:
 ```
 $ sudo zypper-upgraderepo --upgrade
 ```
-That helps to save some time instead of changing them one by one with the command `zypper mr ...`.
+Automatizing the procedure helps saving time instead of changing them one by one with the command `zypper mr ...`
+or editing manually each file.
 
-When a bad URL is detected you can replace it automatically appending one or more `--override-url`:
+When a bad URL is detected during the check session, can be replaced appending one or more `--override-url`:
 ```
 $ sudo zypper-upgraderepo --upgrade \
     --override-url 2,http://domain.org/correct/path/15.0/ \
@@ -89,13 +93,14 @@ From the _1.3.0_ version, there is a new _ini_ view which can be used to export 
 fix the list of URLs where needed through our comfortable text editor, and finally upgrade the system using
 the elaborated file.
 ```
-$ zypper --check-next --ini > ~/output-check.ini
-$ kwrite ~/output-check.ini
-$ zypper --upgrade-from-file ~/output-check.ini
+$ zypper upgraderepo --check-next --ini > ~/output-check.ini
+$ vi ~/output-check.ini
+$ zipper upgraderepo --check-from-file ~/output-check.ini
+$ zypper upgraderepo --upgrade-from-file ~/output-check.ini
 ```
 
-While using the _ini_ file we will get a list of repositories where, among all the other informations,
-the _OldURL_ key keeps the original URL, and the _URL_ key the newer that will perform the upgrade. 
+While using the _ini_ file we will get a list of repositories where among all the other information,
+the _OldURL_ key keeps the original URL and the _URL_ key the newer that will perform the upgrade. 
 
 Below an example about a valid upgrade:
 ```ini
@@ -109,8 +114,8 @@ Enabled=Yes
 Status=Ok
 ```
 
-When the URL can't be interpolate or just needs a confirmation, that key won't be added automatically,
-but requires a manual intervention:
+When the URL can't interpolate or just needs a confirmation, that key won't be added automatically,
+but requires manual intervention:
 ```ini
 [Repository_5]
 Name=Hardware tools (openSUSE_Leap_15.2)
@@ -122,11 +127,8 @@ Status=Not Found
 Hint=Can't find a valid alternative, try manually!
 ```
 
-Overriding an URL will discard any validity check against the version we want to obtain, so be careful
-while using this feature.
-
 ### Upgrade to a custom version
-Sometimes we need to step up a custom version instead of the next, this is allowed by:
+Sometimes we need to switch to a custom version instead of the next, this is allowed by:
 ```
 $ sudo zypper-upgraderepo --upgrade-to 15.0
 ```
@@ -135,20 +137,25 @@ of the relative repositories before upgrade!
 
 ## Other options
 
+### Filtering options
 - _--only-enabled_
   Check or upgrade only enabled repositories;
+- _--only-repo <NUMBER>[,NUMBER2,...]_
+  Check only the repositories specified by their comma-separated number.
+
+### View options
 - _--ini_
   Export the checking result as ini file which can be used later;
 - _--quiet_
   Show only an error message when something wrong happen;
 - _--report_
   Show the results as a report adding other details;
-- _--only-repo <NUMBER>[,NUMBER2,...]_
-  Check only the repositories specified by their comma-separated number;
 - _--sort-by-alias_ / _--sort-by-name_ / _--sort-by-priority_
-  Sort the repositories by either alias (default) or name or priority;
+  Sort the repositories by either alias (default) or name or priority.
+
+### General options
 - _--timeout <SECONDS>_
-  Change the waiting time for the answer from the repository server before to raise a timeout error.
+  Change the waiting time for the answer from the repository server before raising a timeout error.
 
 ## Wrap up
 To summarize this is the list of operations I execute to upgrade my system:
@@ -192,5 +199,6 @@ To summarize this is the list of operations I execute to upgrade my system:
 - Small tutorial on [openSUSE Lizards](https://lizards.opensuse.org/2018/08/07/zypper-upgraderepo-plugin-is-here/)
 - My tutorial translated in [spanish by openSUSE Mexico team](http://www.opensusemexico.com/2018/08/zypper-upgraderepo-plugin-esta-aqui.html)
 - My tutorial translated in [greek by Efstathios Iosifidis](https://eiosifidis.blogspot.com/2018/08/zypper-upgraderepo-plugin.html)
-- News on [zypper-upgraderepo 1.2](https://lizards.opensuse.org/2019/02/23/zypper-upgraderepo-1-2-is-out/)
+- [zypper-upgraderepo 1.2 news](https://lizards.opensuse.org/2019/02/23/zypper-upgraderepo-1-2-is-out/)
 - [Upgrading openSUSE with zypper](https://freeaptitude.altervista.org/articles/upgrading-opensuse-with-zypper.html)
+- [Under the hood of zypper_upgraderepo gem](https://freeaptitude.altervista.org/articles/under-the-hood-of-zypper-upgraderepo-gem.html)
