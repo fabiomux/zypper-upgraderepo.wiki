@@ -55,7 +55,7 @@ $ zypper-upgraderepo --check-next --override-url 4,http://domain.org/new-path/15
 
 ### Overriding through an output file
 This solution allows to create a single file with all the failing URLs, modify it with our favorite text
-edito and import the changes later:
+editor and import the changes later:
 ```
 $ zypper upgraderepo --check-next --only-invalid --only-enabled --ini > ~/output-check.ini
 $ vi ~/output-check.ini
