@@ -169,7 +169,7 @@ of the relative repositories before upgrade!
   Check only the repositories specified by their comma-separated number;
 - _--only-invalid_
   Show only invalid repositories;
-- _--only-protocols <PROTOCOL>[,<PROTOCOL2>,...]
+- _--only-protocols <PROTOCOL>[,<PROTOCOL2>,...]_
   Filter for a list of protocols (http, https, dir).
   
 ### View options
