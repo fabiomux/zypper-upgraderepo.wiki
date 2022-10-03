@@ -1,40 +1,49 @@
-# Welcome to the ZypperUpgraderepo wiki!
+# Welcome to the Zypper-Upgraderepo wiki!
 
-ZypperUpgraderepo was born to check the repository availability in order to facilitate the upgrade process of the
-openSUSE Leap distribution using the `zypper dup` command, but also to discover errors in the URLs reference.
+Zypper-Upgraderepo is a command line application which detects, and when possible solves, the problems related
+to the URLs of the configured repositories.
 
-Besides this main *checking* function over current and next version repositories, it also provides commands to:
-- check for an arbitrary version in the list of supported versions (next, last, something in the middle);
-- back up the whole list of repositories;
-- upgrade the repositories all at once;
-- check the status of the current distribution.
+It comes in handy especially during the openSUSE Leap upgrade process, because some URL might slightly change
+and the only message we get with a standard repository upgrade is an *URL not found* error.
+
+Besides this main *checking* feature, for current and next version repositories, it also provides commands to:
+- check the repositories for a whatever version in the list of known versions;
+- backup the whole list of repositories;
+- upgrade the repositories all at once taking in account the URLs to override manually;
+- check for the status of the current distribution.
+
+There are also options for:
+- print only invalid, enabled, or a list of repositories identified by their number;
+- visualize the data as a table (default), a report or an *ini* file structure;
+- sort the results by repository alias (default), name, priority;
+- run in quiet mode displaying only error messages.
 
 ## Checking repositories
 
-With a view to distro upgrade, the repository check operation mainly helps to discover which repositories are ready
-for the upgrade reporting those URLs not working as expected, i.e *Not Found* or even *Redirected*.
+With a view to distro upgrade, the repository check operation mainly helps to discover which repositories
+are ready for the upgrade reporting those URLs not working as expected, i.e. *Not Found* or even *Redirected*.
 
 ### Check for the current version
 
-Checking the current repositories can be useful also to detect failures during a normal updating process:
+Checking the current repositories can be useful also to detect failures during a normal update process:
 ```
 $ zypper-upgraderepo --check-current
 ```
 
 A table with four columns will show:
-* The _status_;
-* The related repository _number_;
-* The repository _name_;
-* Whether enabled or not;
-* A _hint_ explaining, when possible, how to replace the invalid URL.
+- The *status*;
+- The repository *number*;
+- The repository *name*;
+- Whether enabled or not;
+- A *hint* explaining, if possible, how to replace the invalid URL.
 
 The status can be reported using one of these symbols:
 - *[V]*: Everything works as expected;
 - *[W]*: The URL has been redirected, the printed URL should be replaced with the printed one;
-- *[E]*: The URL is invalid, a hint will be printed where possible giving an alternative URL.
+- *[E]*: The URL is invalid, the application will try to find an alternative.
 
-When the error can't be fixed either manually or with the help of this script, is better to disable it before the
-next update starts, or even remove it if totally unneeded.
+When the error can't be fixed either manually or with the help of this script, it's better to disable the
+repository before the next update starts, or even remove it if totally unneeded.
 
 ### Check for the next version
 
@@ -48,56 +57,56 @@ The table's result will show the same columns seen before.
 
 ### Check for the last version
 
-Although is not recommended to upgrade missing some versions we might want to be able to know whether or not the
-repositories are available also for the latest stable version:
+Although it's not recommended to upgrade to a not consecutive version, there are situations when is the only
+thing we can do, for save time or because the other repositories are just missing.
+With that option we can check directly for the latest stable version:
 ```
 $ zypper-upgraderepo --check-last
 ```
 
 ### Check for a different version
 
-Last but not least also a custom (valid) version of openSUSE's repository can be checked to jump from one version to
-another:
+Last but not least it's possible to check for one of the released versions, not necessarily the next or the last,
+be careful with this kind of upgrade though.
 ```
 $ zypper-upgraderepo --check-for 15.0
 ```
 
 ## Override one or more URLs
 
-When the checking procedure fails we can repeat it overriding the bad URLs with the suggested or self-discovered ones
-and check for them again.
+When the checking procedure fails we can inject the suggested URL or the one discovered by ourself, then
+repeat the procedure to validate the configuration and finally upgrade them.
 
 There are two ways to override the URLs:
 1. Using the `--override-url` option;
-2. Exporting the checking result as *ini* file, applying the changes, and reimporting it.
+2. Exporting the results as an *ini* file, apply the changes, and reimport it.
 
 ### Using the --override-url option
 
 To replace the invalid URLs on the fly we can make use of the `--override-url` option followed by the repository
-number and the new URL comma `,` separated:
+number and the new URL with a comma `,` separating them:
 ```
-$ zypper-upgraderepo --check-next --override-url 4,http://domain.org/new-path/15.0/
+$ zypper-upgraderepo --check-next --override-url 4,http://domain.org/new-path/version/
 ```
 
 ### Export to the ini file
 
-When the number of URLs to fix grows, there is another way to override the failing repositories which
-might result in more comfortable:
-- export on an *ini* structured files the invalid repositories using the `--ini` option;
+When the number of faling URLs grows, there is a more comfortable way to override them:
+- export on an *ini* file the invalid repositories using the `--ini` option;
   ```
   $ zypper-upgraderepo --check-next --only-invalid --only-enabled --ini > ~/output.ini
   ```
-- edit it and fix the URLs;
+- edit it and fix the URLs filling the `url` field;
   ```
   $ vi ~/output.ini
   ```
-- reload that file to the next check and upgrade procedure.
+- load that file to the next check and upgrade procedure.
   ```
   $ zypper-upgraderepo --check-next --load-overrides ~/output.ini
   $ sudo zypper-upgraderepo --upgrade --load-overrides ~/output.ini
   ```
 
-Below is an example of the output file structure correctly upgraded:
+In the example below we can see an example of the ini output:
 ```ini
 [repository_1]
 name=Packman_Leap_15.2
@@ -109,8 +118,13 @@ enabled=Yes
 status=Ok
 ```
 
-Two fields describe the *old_url* and the new *url*, when the new URL can't be interpolated for any reason,
-that last key will be left empty and a commented section might suggest what to do:
+The most important fields are those labeled as *old_url* and *url*, the former is pretty obvious, the
+second represents the upgraded URL.
+When the new version repository can't be found, the last key will be left empty and a commented
+section will suggest what to do.
+
+When URLs aren't found there is no `suggested_url` field, this happens when a repository, usually those
+not criticals, hasn't been upgraded, but that doesn't mean that will never be:
 ```ini
 [repository_5]
 name=Hardware tools (openSUSE_Leap_15.2)
@@ -130,13 +144,38 @@ status=Not Found
 hint=Can't find a valid alternative, try manually!
 ```
 
+In the example below the URL to replace has been found and a confirmation is required, manually
+overriding the `url` field with the `suggested_url` makes the job done:
+```ini
+[repository_11]
+name=openSUSE_Leap_15.4_Graphics
+alias=openSUSE_Leap_15.4_Graphics
+old_url=http://download.opensuse.org/repositories/graphics/openSUSE_Leap_15.3/
+# The interpolated URL is invalid, try overriding with the one suggested
+# in the fields below or find it manually starting from the old_url.
+# The alternatives are:
+# 1. Waiting for a repository upgrade;
+# 2. Change the provider for the related installed packages;
+# 3. Disable the repository putting the enabled status to 'No'.
+#
+url=
+priority=99
+enabled=Yes
+status=Not Found
+hint=Override with this one
+suggested_url=http://download.opensuse.org/repositories/graphics/15.4/
+```
+
+As you can see the `old_url` slightly change in the last part, but enough to make a simple interpolation
+procedure fail.
+
 ## Backup
 
 Before making any permanent change to the repository's list a backup is highly recommended.
 
 ### The single-file backup
 
-Zypper itself allows to back up the list of repositories creating a single file:
+Zypper itself allows to backup the list of repositories creating a single file:
 ```
 $ zypper lr -e ~/backup.repo
 ```
@@ -168,12 +207,12 @@ the `sudo zypper dup` command.
 
 ### Upgrade to the next version
 
-Upgrading the repositories to the next versions is as easy as typing:
+Upgrading the repositories to the *next* version is as easy as typing:
 ```
 $ sudo zypper-upgraderepo --upgrade
 ```
 
-This replaces the manual edit accomplished with the `zypper mr ...` command, making it shorter.
+This replaces the manual edit accomplished with the `zypper mr ...` command, making it quicker.
 
 Of course, to replace the failing URLs previously detected we can make use of the `--override-url` option again:
 ```
@@ -182,7 +221,7 @@ $ sudo zypper-upgraderepo --upgrade \
     --override-url 3,http://anotherdomain.org/another-path/15.0
 ```
 
-Or reload the output file once it has been fixed using the `--load-overrides` option:
+Or load the output file once it has been fixed using the `--load-overrides` option:
 ```
 $ sudo zypper-upgraderepo --upgrade --load-overrides ~/output.ini
 ```
@@ -196,7 +235,7 @@ $ sudo zypper-ugraderepo --upgrade-to-last
 ```
 This practice is highly discouraged, and it is always better to upgrade version by version till the last.
 
-Useless to mention that `--upgrade-to-last` and `--upgrade-to-next` achieve the same task when the next
+Useless to mention that `--upgrade-to-last` and `--upgrade` achieve the same task when the next
 version is also the last.
 
 ### Upgrade to a custom version
@@ -212,8 +251,8 @@ of the relative repositories before *upgrade* or *downgrade*!
 
 ## Reset
 
-If you accidentally upgraded your repositories and forgot to create a backup of them, this operation will give you
-a hand to reset the changes:
+If you accidentally upgraded your repositories and forgot to create a backup of them, this operation will
+reset the changes to the current openSUSE Leap version:
 ```
 $ zypper-upgraderepo --reset
 ```
@@ -230,7 +269,7 @@ last stable version available.
 
 ## Other options
 
-From time to time other options have been added with minor relevance but that might be useful.
+From time to time other options have been added for scripting or general purposes that might be useful to know.
 
 ### General options
 
